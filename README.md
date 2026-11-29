@@ -112,6 +112,6 @@ Current state of the app according to the vision:
 - v26.10.29+9
   - fix: + ad_id permission in manifest
 - Next Version
-  - read aloud/read for me
+  - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to sync auto-highlighting sentences to audio playing
   - 0 poems added
   - book: "كتاب القرآن والمسيحية"
