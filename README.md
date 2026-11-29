@@ -117,6 +117,7 @@ Current state of the app according to the vision:
   - ux: no three-pane layout, use separate screens: book list and reading a book
   - ui: remove the bookmark icon above each page of the book
   - ui: on the top app bar in books list screen, remove bookmarking icon button
+  - ui: use better icons for increasing/decreasing font size
 - Next Version
   - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to
     sync auto-highlighting sentences to audio playing

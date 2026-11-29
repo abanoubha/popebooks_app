@@ -21,12 +21,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.TextDecrease
+import androidx.compose.material.icons.filled.TextIncrease
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,13 +98,15 @@ fun ReaderPanel(
     var showBottomSheet by remember { mutableStateOf(false) }
 
     var bookmarkedPages by remember(bookId, prefs) {
-        mutableStateOf(loadBookmarks(prefs).filter { it.bookId == bookId }.map { it.pageNumber }.toSet())
+        mutableStateOf(loadBookmarks(prefs).filter { it.bookId == bookId }.map { it.pageNumber }
+            .toSet())
     }
 
     DisposableEffect(prefs, bookId) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
             if (key == "bookmarks_json" && p != null) {
-                bookmarkedPages = loadBookmarks(p).filter { it.bookId == bookId }.map { it.pageNumber }.toSet()
+                bookmarkedPages =
+                    loadBookmarks(p).filter { it.bookId == bookId }.map { it.pageNumber }.toSet()
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -199,7 +201,11 @@ fun ReaderPanel(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = stringResource(R.string.book_page_no, bookName, "$firstVisibleItem / $maxPages"),
+                        text = stringResource(
+                            R.string.book_page_no,
+                            bookName,
+                            "$firstVisibleItem / $maxPages"
+                        ),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -221,7 +227,9 @@ fun ReaderPanel(
                 ) {
                     Icon(
                         imageVector = if (isCurrentPageBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = if (isCurrentPageBookmarked) stringResource(R.string.delete_bookmark) else stringResource(R.string.add_bookmark),
+                        contentDescription = if (isCurrentPageBookmarked) stringResource(R.string.delete_bookmark) else stringResource(
+                            R.string.add_bookmark
+                        ),
                         tint = if (isCurrentPageBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -350,7 +358,7 @@ fun BookReaderScreen(
                             fontScale = (fontScale + 0.1f).coerceAtMost(4.0f)
                         }) {
                             Icon(
-                                imageVector = Icons.Filled.Add,
+                                imageVector = Icons.Filled.TextIncrease,
                                 contentDescription = "Increase font size",
                             )
                         }
@@ -358,7 +366,7 @@ fun BookReaderScreen(
                             fontScale = (fontScale - 0.1f).coerceAtLeast(1.0f)
                         }) {
                             Icon(
-                                imageVector = Icons.Filled.Remove,
+                                imageVector = Icons.Filled.TextDecrease,
                                 contentDescription = "Decrease font size",
                             )
                         }
