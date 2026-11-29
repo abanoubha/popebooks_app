@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,9 +55,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -86,6 +90,8 @@ fun ReaderPanel(
     currentPage: Int = 1,
     scrollState: LazyListState = rememberLazyListState(),
     sharedPreferences: SharedPreferences? = null,
+    fontScale: Float = 1.0f,
+    onFontScaleChange: ((Float) -> Unit)? = null,
     onShowSnackbar: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -138,7 +144,28 @@ fun ReaderPanel(
         derivedStateOf { scrollState.firstVisibleItemIndex + 1 }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    val currentFontScale by rememberUpdatedState(fontScale)
+    val currentOnFontScaleChange by rememberUpdatedState(onFontScaleChange)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.size > 1) {
+                            val zoom = event.calculateZoom()
+                            if (zoom != 1f && currentOnFontScaleChange != null) {
+                                val newScale = (currentFontScale * zoom).coerceIn(1.0f, 4.0f)
+                                currentOnFontScaleChange?.invoke(newScale)
+                            }
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
+    ) {
         LazyColumn(
             state = scrollState,
             modifier = Modifier.fillMaxSize()
@@ -407,6 +434,8 @@ fun BookReaderScreen(
                 db = db,
                 currentPage = pageNumber,
                 sharedPreferences = sharedPreferences,
+                fontScale = fontScale,
+                onFontScaleChange = { newScale -> fontScale = newScale },
                 onShowSnackbar = { msg ->
                     scope.launch {
                         snackbarHostState.showSnackbar(msg)
