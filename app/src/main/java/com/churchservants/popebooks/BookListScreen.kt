@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -106,14 +105,6 @@ fun BookListScreen(
             ) ?: 1
         )
     }
-    val stoppedAtPage by remember {
-        mutableIntStateOf(
-            sharedPreferences.getInt(
-                "stopped_at_page",
-                1
-            ) ?: 1
-        )
-    }
 
     var rewardedAd by remember { mutableStateOf<RewardedAd?>(null) }
     var showDailyQuoteDialog by remember { mutableStateOf(false) }
@@ -158,14 +149,6 @@ fun BookListScreen(
                             Icon(
                                 imageVector = Icons.Filled.Bookmarks,
                                 contentDescription = stringResource(R.string.bookmarks),
-                            )
-                        }
-                        IconButton(onClick = {
-                            navController.navigate("bookReader/$stoppedAtBook/$stoppedAtPage")
-                        }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_bookmarked),
-                                contentDescription = "search in the book's content",
                             )
                         }
                         IconButton(onClick = {
