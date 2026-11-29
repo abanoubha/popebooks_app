@@ -351,15 +351,29 @@ fun MainAdaptiveScreen(
                             ),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                         ) {
-                            BookListPanel(db = db, currentBookId = currentBookId) { bookId ->
-                                currentBookId = bookId
-                                currentPageInReader = 1
-                                scope.launch {
-                                    if (pagerState.currentPage != 1) {
-                                        pagerState.animateScrollToPage(1)
+                            BookListPanel(
+                                db = db,
+                                currentBookId = currentBookId,
+                                onBookSelected = { bookId ->
+                                    currentBookId = bookId
+                                    currentPageInReader = 1
+                                    scope.launch {
+                                        if (pagerState.currentPage != 1) {
+                                            pagerState.animateScrollToPage(1)
+                                        }
+                                    }
+                                },
+                                onNavigateToReader = { bookId, pageNumber ->
+                                    currentBookId = bookId
+                                    currentPageInReader = pageNumber
+                                    scope.launch {
+                                        readerScrollState.scrollToItem(pageNumber - 1)
+                                        if (pagerState.currentPage != 1) {
+                                            pagerState.animateScrollToPage(1)
+                                        }
                                     }
                                 }
-                            }
+                            )
                         }
                     }
 
@@ -396,13 +410,25 @@ fun MainAdaptiveScreen(
                             ) {
                                 when (page) {
                                     0 -> {
-                                        BookListPanel(db = db, currentBookId = currentBookId) { bookId ->
-                                            currentBookId = bookId
-                                            currentPageInReader = 1
-                                            scope.launch {
-                                                pagerState.animateScrollToPage(1)
+                                        BookListPanel(
+                                            db = db,
+                                            currentBookId = currentBookId,
+                                            onBookSelected = { bookId ->
+                                                currentBookId = bookId
+                                                currentPageInReader = 1
+                                                scope.launch {
+                                                    pagerState.animateScrollToPage(1)
+                                                }
+                                            },
+                                            onNavigateToReader = { bookId, pageNumber ->
+                                                currentBookId = bookId
+                                                currentPageInReader = pageNumber
+                                                scope.launch {
+                                                    readerScrollState.scrollToItem(pageNumber - 1)
+                                                    pagerState.animateScrollToPage(1)
+                                                }
                                             }
-                                        }
+                                        )
                                     }
 
                                     1 -> {

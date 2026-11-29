@@ -119,6 +119,7 @@ Current state of the app according to the vision:
   - ui: on the top app bar in books list screen, remove bookmarking icon button
   - ui: use better icons for increasing/decreasing font size
   - ux: pinch to increase/decrease font size
+  - feature: show the daily quote on top of books list
 - Next Version
   - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to
     sync auto-highlighting sentences to audio playing
