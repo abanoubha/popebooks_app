@@ -11,8 +11,8 @@ android {
         applicationId = "com.churchservants.popebooks"
         minSdk = 24
         targetSdk = 37
-        versionCode = 9
-        versionName = "26.10.29"
+        versionCode = 10
+        versionName = "26.11.29"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

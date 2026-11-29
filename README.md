@@ -111,7 +111,11 @@ Current state of the app according to the vision:
   - list of pages, shows if the page is bookmarked or not
 - v26.10.29+9
   - fix: + ad_id permission in manifest
+- v26.11.29+10
+  - upgrade AGP
+  - upgrade libs
 - Next Version
-  - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to sync auto-highlighting sentences to audio playing
+  - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to
+    sync auto-highlighting sentences to audio playing
   - 0 poems added
   - book: "كتاب القرآن والمسيحية"
