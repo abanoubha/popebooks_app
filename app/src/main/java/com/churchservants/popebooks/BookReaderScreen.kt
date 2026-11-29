@@ -54,7 +54,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -149,34 +148,8 @@ fun ReaderPanel(
                         loadPageContent(db, bookId, pageNumber)
                     }
                 }
-                val isPageBookmarked = bookmarkedPages.contains(pageNumber)
 
                 Column {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 8.dp, top = 4.dp)
-                    ) {
-                        IconButton(
-                            onClick = {
-                                val snippet = pageContent?.take(100) ?: ""
-                                val isAdded = toggleBookmark(
-                                    prefs,
-                                    Bookmark(bookId, bookName, pageNumber, snippet)
-                                )
-                                val msg = if (isAdded) bookmarkAddedMsg else bookmarkRemovedMsg
-                                onShowSnackbar?.invoke(msg)
-                            },
-                            modifier = Modifier.align(AbsoluteAlignment.TopRight)
-                        ) {
-                            Icon(
-                                imageVector = if (isPageBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                                contentDescription = if (isPageBookmarked) stringResource(R.string.delete_bookmark) else stringResource(R.string.add_bookmark),
-                                tint = if (isPageBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
                     if (pageContent != null) {
                         Text(
                             text = pageContent!!,
@@ -185,7 +158,7 @@ fun ReaderPanel(
                             style = TextStyle(textDirection = TextDirection.Content),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                                .padding(16.dp)
                         )
                     } else {
                         CircularProgressIndicator(
