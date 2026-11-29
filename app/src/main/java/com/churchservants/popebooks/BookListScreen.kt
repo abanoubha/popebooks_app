@@ -159,7 +159,7 @@ fun DailyQuoteHeaderCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "“${quote.text}”",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Rtl),
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             )
