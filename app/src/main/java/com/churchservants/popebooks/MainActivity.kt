@@ -66,23 +66,10 @@ fun AppContent(initialBookId: Int = -1, initialPageNumber: Int = -1) {
     val startDestination = if (initialBookId != -1 && initialPageNumber != -1) {
         "bookReader/$initialBookId/$initialPageNumber"
     } else {
-        "adaptiveMain"
+        "bookList"
     }
 
     NavHost(navController = navController, startDestination = startDestination) {
-
-        composable("adaptiveMain") {
-            val stoppedAtBook = sharedPreferences.getInt("stopped_at_book", 1)
-            val stoppedAtPage = sharedPreferences.getInt("stopped_at_page", 1)
-            val stoppedAtPagerPage = sharedPreferences.getInt("stopped_at_pager_page", 0)
-            MainAdaptiveScreen(
-                db = db,
-                navController = navController,
-                initialBookId = stoppedAtBook,
-                initialPage = stoppedAtPage,
-                initialPagerPage = stoppedAtPagerPage
-            )
-        }
 
         composable("bookList") {
             BookListScreen(

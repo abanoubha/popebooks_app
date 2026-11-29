@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
@@ -115,6 +116,16 @@ fun BookListScreen(
     }
 
     var rewardedAd by remember { mutableStateOf<RewardedAd?>(null) }
+    var showDailyQuoteDialog by remember { mutableStateOf(false) }
+
+    if (showDailyQuoteDialog) {
+        DailyQuoteDialog(
+            onDismiss = { showDailyQuoteDialog = false },
+            onNavigateToReader = { bookId, pageNumber ->
+                navController.navigate("bookReader/$bookId/$pageNumber")
+            }
+        )
+    }
 
     LaunchedEffect(Unit) {
         RewardedAd.load(
@@ -171,6 +182,14 @@ fun BookListScreen(
                             Icon(
                                 imageVector = Icons.Filled.Info,
                                 contentDescription = "about app",
+                            )
+                        }
+                        IconButton(onClick = {
+                            showDailyQuoteDialog = true
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.FormatQuote,
+                                contentDescription = stringResource(R.string.daily_quote),
                             )
                         }
                     },

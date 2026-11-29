@@ -4,14 +4,16 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.database.sqlite.SQLiteDatabase
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -33,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -42,6 +45,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,8 +60,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -71,6 +77,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderPanel(
     bookId: Int,
@@ -89,6 +96,7 @@ fun ReaderPanel(
 
     var maxPages by remember(bookId) { mutableIntStateOf(0) }
     var bookName by remember(bookId) { mutableStateOf("") }
+    var showBottomSheet by remember { mutableStateOf(false) }
 
     var bookmarkedPages by remember(bookId, prefs) {
         mutableStateOf(loadBookmarks(prefs).filter { it.bookId == bookId }.map { it.pageNumber }.toSet())
@@ -123,6 +131,11 @@ fun ReaderPanel(
 
     val bookmarkAddedMsg = stringResource(R.string.bookmark_added)
     val bookmarkRemovedMsg = stringResource(R.string.bookmark_removed)
+    val scope = rememberCoroutineScope()
+
+    val firstVisibleItem by remember {
+        derivedStateOf { scrollState.firstVisibleItemIndex + 1 }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -187,28 +200,93 @@ fun ReaderPanel(
             }
         }
 
-        val isScrolling = scrollState.isScrollInProgress
-        val firstVisibleItem = scrollState.firstVisibleItemIndex + 1
+        // Floating Note
+        val isCurrentPageBookmarked = bookmarkedPages.contains(firstVisibleItem)
 
-        AnimatedVisibility(
-            visible = isScrolling,
-            enter = fadeIn(),
-            exit = fadeOut(),
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = RoundedCornerShape(24.dp),
+            shadowElevation = 8.dp,
+            tonalElevation = 6.dp,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 32.dp)
+                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
+                .clickable {
+                    showBottomSheet = true
+                }
         ) {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(16.dp),
-                shadowElevation = 8.dp
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = "$firstVisibleItem / $maxPages",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_page_no, bookName, "$firstVisibleItem / $maxPages"),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                IconButton(
+                    onClick = {
+                        val isAdded = toggleBookmark(
+                            prefs,
+                            Bookmark(bookId, bookName, firstVisibleItem, "")
+                        )
+                        val msg = if (isAdded) bookmarkAddedMsg else bookmarkRemovedMsg
+                        onShowSnackbar?.invoke(msg)
+                    }
+                ) {
+                    Icon(
+                        imageVector = if (isCurrentPageBookmarked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isCurrentPageBookmarked) stringResource(R.string.delete_bookmark) else stringResource(R.string.add_bookmark),
+                        tint = if (isCurrentPageBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        // Bottom Sheet showing all pages / titles / bookmark icons
+        if (showBottomSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showBottomSheet = false }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                ) {
+                    Text(
+                        text = bookName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+                    HorizontalDivider()
+                    PageListPanel(
+                        bookId = bookId,
+                        db = db,
+                        currentPage = firstVisibleItem,
+                        sharedPreferences = prefs,
+                        onPageSelected = { pageNumber ->
+                            scope.launch {
+                                scrollState.scrollToItem(pageNumber - 1)
+                            }
+                            showBottomSheet = false
+                        }
+                    )
+                }
             }
         }
     }
