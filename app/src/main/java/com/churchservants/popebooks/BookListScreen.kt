@@ -115,8 +115,12 @@ fun DailyQuoteHeaderCard(
                 )
                 IconButton(
                     onClick = {
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        val clip = ClipData.newPlainText("Pope Quote", "${quote.text}\n— ${quote.bookName}")
+                        val clipboard =
+                            context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        val clip = ClipData.newPlainText(
+                            "Pope Quote",
+                            "${quote.text}\n— ${quote.bookName}"
+                        )
                         clipboard.setPrimaryClip(clip)
                         Toast.makeText(context, quoteCopiedMsg, Toast.LENGTH_SHORT).show()
                     },
@@ -133,7 +137,10 @@ fun DailyQuoteHeaderCard(
                     onClick = {
                         val sendIntent = Intent().apply {
                             action = Intent.ACTION_SEND
-                            putExtra(Intent.EXTRA_TEXT, "${quote.text}\n\n— ${quote.bookName} (تطبيق كتب البابا شنودة)")
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                "${quote.text}\n\n— ${quote.bookName} (تطبيق كتب البابا شنودة)"
+                            )
                             type = "text/plain"
                         }
                         val shareIntent = Intent.createChooser(sendIntent, null)
@@ -158,7 +165,13 @@ fun DailyQuoteHeaderCard(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "— ${quote.bookName} (${stringResource(R.string.book_page_no, "", quote.pageNumber.toString()).trim()})",
+                text = "— ${quote.bookName} (${
+                    stringResource(
+                        R.string.book_page_no,
+                        "",
+                        quote.pageNumber.toString()
+                    ).trim()
+                })",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.secondary,
@@ -234,16 +247,6 @@ fun BookListScreen(
     }
 
     var rewardedAd by remember { mutableStateOf<RewardedAd?>(null) }
-    var showDailyQuoteDialog by remember { mutableStateOf(false) }
-
-    if (showDailyQuoteDialog) {
-        DailyQuoteDialog(
-            onDismiss = { showDailyQuoteDialog = false },
-            onNavigateToReader = { bookId, pageNumber ->
-                navController.navigate("bookReader/$bookId/$pageNumber")
-            }
-        )
-    }
 
     LaunchedEffect(Unit) {
         RewardedAd.load(
@@ -292,14 +295,6 @@ fun BookListScreen(
                             Icon(
                                 imageVector = Icons.Filled.Info,
                                 contentDescription = "about app",
-                            )
-                        }
-                        IconButton(onClick = {
-                            showDailyQuoteDialog = true
-                        }) {
-                            Icon(
-                                imageVector = Icons.Filled.FormatQuote,
-                                contentDescription = stringResource(R.string.daily_quote),
                             )
                         }
                     },

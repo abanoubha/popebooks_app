@@ -120,6 +120,7 @@ Current state of the app according to the vision:
   - ui: use better icons for increasing/decreasing font size
   - ux: pinch to increase/decrease font size
   - feature: show the daily quote on top of books list
+  - ui: remove the icon for daily quote from top app bar
 - Next Version
   - read aloud/read for me/listen: 1) generate audio in Google AI Studio, 2) using timing table to
     sync auto-highlighting sentences to audio playing
